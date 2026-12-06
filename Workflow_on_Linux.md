@@ -122,18 +122,17 @@ yt-dlp --no-playlist -f "bv*[height<=1080][fps<=30]+ba/b[height<=1080][fps<=30]"
 ### FFMPEG Transcode
 - CPU Transcode from `H264` to `AV1`
 ```bash
-ffmpeg -i input.mp4 -c:v libsvtav1 -crf 24 -preset 6 -c:a copy output.mkv
+ffmpeg -i input.mp4 -c:v libsvtav1 -crf 24 -preset 6 -c:a pcm_s16le output.mkv
 ```
 
 <br>
 
 - Nvidia GPU Transcode from `H264` to `AV1`
 ```bash
-ffmpeg -hwaccel cuda -hwaccel_output_format cuda -i input.mp4 -c:v av1_nvenc -cq 24 -preset p6 -tune hq -rc vbr -b:v 0 -c:a copy output.mkv
+ffmpeg -hwaccel cuda -hwaccel_output_format cuda -i Clash Royal.mp4 -c:v av1_nvenc -cq 24 -preset p6 -tune hq -rc vbr -b:v 0 -c:a pcm_s16le output.mkv
 ```
 
 <br>
-
 
 | Parameter | Applies To | Description & Recommended Value |
 | :--- | :--- | :--- |
@@ -147,7 +146,8 @@ ffmpeg -hwaccel cuda -hwaccel_output_format cuda -i input.mp4 -c:v av1_nvenc -cq
 | `-tune hq` | GPU (`av1_nvenc`) | **Tunes** the NVIDIA encoder specifically for **High Quality**, optimizing quantization matrices for visual fidelity. |
 | `-rc vbr` | GPU (`av1_nvenc`) | Sets the **Rate Control** mode to Variable Bitrate (VBR), allowing the encoder to fluctuate bitrate based on scene complexity. |
 | `-b:v 0` | GPU (`av1_nvenc`) | Sets target video bitrate to `0` when using VBR/CQ mode, letting the `-cq` value entirely dictate the quality target without hard bitrate ceilings. |
-| `-c:a copy` | General | **Audio stream copy**. Passes the original audio track straight through without re-encoding, preserving audio quality and saving processing time. |
+| `-c:a pcm_s16le` | General | **PCM audio encoder**. Decodes the audio into uncompressed 16-bit signed PCM (Little Endian format). Use `pcm_s24le` if your source is 24-bit studio audio. |
+
 <br>
 
 ---
