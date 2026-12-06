@@ -119,6 +119,41 @@ yt-dlp --no-playlist -f "bv*[height<=1080][fps<=30]+ba/b[height<=1080][fps<=30]"
 
 <br>
 
+### FFMPEG Transcode
+- CPU Transcode from `H264` to `AV1`
+```bash
+ffmpeg -i input.mp4 -c:v libsvtav1 -crf 24 -preset 6 -c:a copy output.mkv
+```
+
+<br>
+
+- Nvidia GPU Transcode from `H264` to `AV1`
+```bash
+ffmpeg -hwaccel cuda -hwaccel_output_format cuda -i input.mp4 -c:v av1_nvenc -cq 24 -preset p6 -tune hq -rc vbr -b:v 0 -c:a copy output.mkv
+```
+
+<br>
+
+
+| Parameter | Applies To | Description & Recommended Value |
+| :--- | :--- | :--- |
+| `-i "filename"` | General | Specifies the **input file** to be transcoded. Always enclose filenames in quotes if they contain spaces. |
+| `-c:v` | General | Sets the **video codec** (e.g., `libsvtav1` for CPU encoding or `av1_nvenc` for NVIDIA GPU hardware encoding). |
+| `-crf` | CPU (`libsvtav1`) | **Constant Rate Factor**. Controls visual quality for CPU encoding. Lower numbers mean higher quality and larger files. **Recommended: 24** (sweet spot for visual transparency). |
+| `-preset` | Both | Balances **encoding speed vs. compression efficiency**. For CPU (`libsvtav1`), `5` or `6` is balanced. For NVENC (`av1_nvenc`), `p6` or `p7` provides high quality. |
+| `-cq` | GPU (`av1_nvenc`) | **Constant Quality**. The hardware equivalent of CRF for NVIDIA GPUs. **Recommended: 24** for visually lossless output. |
+| `-hwaccel cuda` | GPU (`av1_nvenc`) | Enables **hardware-accelerated decoding** using NVIDIA CUDA, processing the input file directly on the GPU. |
+| `-hwaccel_output_format cuda` | GPU (`av1_nvenc`) | Keeps decoded video frames directly in GPU memory (VRAM), avoiding slow CPU-to-GPU memory transfers. |
+| `-tune hq` | GPU (`av1_nvenc`) | **Tunes** the NVIDIA encoder specifically for **High Quality**, optimizing quantization matrices for visual fidelity. |
+| `-rc vbr` | GPU (`av1_nvenc`) | Sets the **Rate Control** mode to Variable Bitrate (VBR), allowing the encoder to fluctuate bitrate based on scene complexity. |
+| `-b:v 0` | GPU (`av1_nvenc`) | Sets target video bitrate to `0` when using VBR/CQ mode, letting the `-cq` value entirely dictate the quality target without hard bitrate ceilings. |
+| `-c:a copy` | General | **Audio stream copy**. Passes the original audio track straight through without re-encoding, preserving audio quality and saving processing time. |
+<br>
+
+---
+
+<br>
+
 ## Troubleshoot
 * If you reset your rpm-ostree layers you may found out these specific errors while trying to run the yt-dlp command lines
 * `yt-dlp command not found`
