@@ -34,6 +34,9 @@ vainfo | grep -i AV1
 
 ## Install FFmpeg
 
+<br>
+
+> ### Fedora Atomic
 ### 1. Enable RPM Fusion repositories (Required for full FFmpeg codecs)
 ```bash
 sudo rpm-ostree install \
@@ -73,7 +76,41 @@ systemctl reboot
 
 <br>
 
-## Install Deno via official script into user space (~/.deno)
+> ### Fedora Workstation or Fedora Plasma Desktop
+
+### 1. Enable RPM Fusion repositories
+```bash
+sudo dnf install -y https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm
+sudo dnf install -y https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm
+sudo dnf upgrade --refresh
+```
+
+<br>
+
+### 2. Swap ffmpeg-free libraries with full ffmpeg AND layer all required packages in a single transaction
+```bash
+sudo dnf swap ffmpeg-free ffmpeg --allowerasing
+sudo dnf install -y ffmpeg-devel --allowerasing
+```
+
+<br>
+
+### 3. Install DENO via official script into user space (~/.deno)
+```bash
+curl -fsSL https://deno.land/install.sh | sh
+```
+
+<br>
+
+### 4. Install YT-DLP
+```bash
+sudo dnf install -y yt-dlp
+```
+
+<br>
+
+### Install Deno via official script into user space (~/.deno)
+> Note: After installing `deno` restart your current terminal section to apply changes
 ```bash
 curl -fsSL https://deno.land/install.sh | sh
 
